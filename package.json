@@ -1,0 +1,20 @@
+{
+  "name": "keeptrack-plugin-launch-schedule",
+  "version": "1.0.0",
+  "description": "Opens the KeepTrack launch schedule (keeptrack.space/launches) for the year on the simulation clock.",
+  "private": true,
+  "type": "module",
+  "keywords": ["keeptrack", "keeptrack-plugin", "launches"],
+  "license": "MIT",
+  "author": "Theodore Kruczek",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/thkruz/keeptrack-plugin-launch-schedule.git"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
+}

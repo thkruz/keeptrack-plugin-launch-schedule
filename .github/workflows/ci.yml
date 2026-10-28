@@ -1,0 +1,50 @@
+name: CI
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  typecheck-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      # Check out the KeepTrack engine. The plugin needs @keeptrack/plugin-api 1.x,
+      # which ships after v13.13.0; pin this to the first release tag that has
+      # src/plugin-api/ once one exists.
+      - name: Checkout KeepTrack
+        uses: actions/checkout@v4
+        with:
+          repository: thkruz/keeptrack.space
+          ref: develop
+
+      # Only the public ootk submodule; the Pro submodule is private and not needed.
+      - name: Init public submodules
+        run: git submodule update --init --recursive -- src/engine/ootk
+
+      # Check out this plugin into the engine's external-plugins folder.
+      - name: Checkout plugin
+        uses: actions/checkout@v4
+        with:
+          path: src/plugins-external/keeptrack-plugin-launch-schedule
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # Validate + wire the plugin into the manifest (local add: no clone).
+      - run: pnpm run plugin -- add ./src/plugins-external/keeptrack-plugin-launch-schedule --yes
+
+      - name: Doctor
+        run: pnpm run plugin -- doctor LaunchSchedulePlugin
+
+      - name: Typecheck (host + plugin)
+        run: pnpm run typecheck
+
+      - name: Test plugin
+        run: pnpm run plugin -- test LaunchSchedulePlugin
