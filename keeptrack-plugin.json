@@ -2,12 +2,12 @@
   "$schema": "https://raw.githubusercontent.com/thkruz/keeptrack.space/main/schemas/keeptrack-plugin.schema.json",
   "formatVersion": 1,
   "name": "keeptrack-plugin-launch-schedule",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Opens the KeepTrack launch schedule (keeptrack.space/launches) for the year on the simulation clock.",
   "author": "Theodore Kruczek",
   "repository": "https://github.com/thkruz/keeptrack-plugin-launch-schedule",
-  "engine": ">=13.0.0 <14.0.0",
-  "pluginApi": "^1.0.0",
+  "engine": ">=14.0.0 <15.0.0",
+  "pluginApi": "^3.0.0",
   "plugins": [
     {
       "configKey": "LaunchSchedulePlugin",

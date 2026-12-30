@@ -19,7 +19,7 @@ inside the app.
 
 - A self-hosted KeepTrack checkout. The plugin is compiled into your own build; keeptrack.space itself does
   not load third-party plugins.
-- A KeepTrack version that provides `@keeptrack/plugin-api` `^1.0.0` (engine `>=13.0.0 <14.0.0`). The plugin
+- A KeepTrack version that provides `@keeptrack/plugin-api` `^3.0.0` (engine `>=14.0.0 <15.0.0`). The plugin
   CLI refuses the install on a host whose plugin API is outside that range.
 
 ## Install
