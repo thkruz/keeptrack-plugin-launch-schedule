@@ -1,20 +1,20 @@
-import { EventBus, EventBusEvent, keepTrackApi, settingsManager } from '@keeptrack/plugin-api';
+import { EventBusEvent, jumpToTime, settingsManager } from '@keeptrack/plugin-api';
 import {
-  setupDefaultHtml, setupStandardEnvironment, standardPluginMenuButtonTests, standardPluginSuite, websiteInit,
+  emitHostEventForTest, setTestSettings, setupDefaultHtml, setupStandardEnvironment, standardPluginMenuButtonTests, standardPluginSuite, websiteInit,
 } from '@keeptrack/plugin-api/testing';
 import { vi } from 'vitest';
 import { LaunchSchedulePlugin, launchScheduleUrl } from '../src/launch-schedule';
 
 /** Make sure init() runs fully under test whatever the host's saved plugin config says. */
 const enablePlugin = (): void => {
-  (settingsManager.plugins as Record<string, unknown>).LaunchSchedulePlugin = { enabled: true };
+  setTestSettings({ plugins: { ...settingsManager.plugins, LaunchSchedulePlugin: { enabled: true } } });
 };
 
 /** Init the plugin and emit the UI lifecycle events that build its drawer icon. */
 const initWithUi = (plugin: LaunchSchedulePlugin): void => {
   plugin.init();
-  EventBus.getInstance().emit(EventBusEvent.uiManagerInit);
-  EventBus.getInstance().emit(EventBusEvent.uiManagerFinal);
+  emitHostEventForTest(EventBusEvent.uiManagerInit);
+  emitHostEventForTest(EventBusEvent.uiManagerFinal);
 };
 
 const colorboxIframeSrc = (): string => (document.getElementById('colorbox-iframe') as HTMLIFrameElement).src;
@@ -109,7 +109,7 @@ describe('LaunchSchedulePlugin in the app environment', () => {
 
   it('closes the colorbox without throwing', () => {
     initWithUi(plugin);
-    EventBus.getInstance().emit(EventBusEvent.bottomMenuClick, plugin.bottomIconElementName);
+    emitHostEventForTest(EventBusEvent.bottomMenuClick, plugin.bottomIconElementName);
     vi.advanceTimersByTime(4000);
 
     // biome-ignore lint/complexity/useLiteralKeys: reaching the private close handler under test
@@ -118,9 +118,9 @@ describe('LaunchSchedulePlugin in the app environment', () => {
 
   it('hides open side menus and stays active when the schedule opens', () => {
     initWithUi(plugin);
-    const hideSpy = vi.spyOn(keepTrackApi.getUiManager(), 'hideSideMenus');
+    const hideSpy = vi.spyOn(plugin, 'hideSideMenus');
 
-    EventBus.getInstance().emit(EventBusEvent.bottomMenuClick, plugin.bottomIconElementName);
+    emitHostEventForTest(EventBusEvent.bottomMenuClick, plugin.bottomIconElementName);
 
     expect(hideSpy).toHaveBeenCalled();
     expect(plugin.isMenuButtonActive).toBe(true);
@@ -129,9 +129,9 @@ describe('LaunchSchedulePlugin in the app environment', () => {
   it('frames keeptrack.space/launches for the simulation year, not the wall-clock year', () => {
     initWithUi(plugin);
     // Wall clock and simulation clock disagree on the year; the sim clock wins.
-    keepTrackApi.getTimeManager().simulationTimeObj = new Date('2031-06-15T12:00:00Z');
+    jumpToTime(new Date('2031-06-15T12:00:00Z'));
 
-    EventBus.getInstance().emit(EventBusEvent.bottomMenuClick, plugin.bottomIconElementName);
+    emitHostEventForTest(EventBusEvent.bottomMenuClick, plugin.bottomIconElementName);
     // openColorbox sets the iframe inside the loading-screen callback.
     vi.advanceTimersByTime(1000);
 
@@ -140,9 +140,9 @@ describe('LaunchSchedulePlugin in the app environment', () => {
 
   it('uses the UTC year at the turn of the year', () => {
     initWithUi(plugin);
-    keepTrackApi.getTimeManager().simulationTimeObj = new Date('2027-01-01T00:30:00Z');
+    jumpToTime(new Date('2027-01-01T00:30:00Z'));
 
-    EventBus.getInstance().emit(EventBusEvent.bottomMenuClick, plugin.bottomIconElementName);
+    emitHostEventForTest(EventBusEvent.bottomMenuClick, plugin.bottomIconElementName);
     // openColorbox sets the iframe inside the loading-screen callback.
     vi.advanceTimersByTime(1000);
 

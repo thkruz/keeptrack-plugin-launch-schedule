@@ -38,13 +38,13 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       # Validate + wire the plugin into the manifest (local add: no clone).
-      - run: pnpm run plugin -- add ./src/plugins-external/keeptrack-plugin-launch-schedule --yes
+      - run: pnpm run plugin add ./src/plugins-external/keeptrack-plugin-launch-schedule --yes
 
       - name: Doctor
-        run: pnpm run plugin -- doctor LaunchSchedulePlugin
+        run: pnpm run plugin doctor LaunchSchedulePlugin
 
       - name: Typecheck (host + plugin)
         run: pnpm run typecheck
 
       - name: Test plugin
-        run: pnpm run plugin -- test LaunchSchedulePlugin
+        run: pnpm run plugin test LaunchSchedulePlugin

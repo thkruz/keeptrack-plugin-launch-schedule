@@ -22,8 +22,8 @@ import {
   MenuMode,
   openColorbox,
   pluginT7e,
-  settingsManager,
   t7e,
+  updateBehaviorSettings,
 } from '@keeptrack/plugin-api';
 import calendarPng from './launch-schedule-icon.png';
 
@@ -71,9 +71,9 @@ export class LaunchSchedulePlugin extends KeepTrackPlugin {
 
   onBottomIconClick(): void {
     if (this.isMenuButtonActive) {
-      settingsManager.isPreventColorboxClose = true;
+      updateBehaviorSettings({ isPreventColorboxClose: true });
       setTimeout(() => {
-        settingsManager.isPreventColorboxClose = false;
+        updateBehaviorSettings({ isPreventColorboxClose: false });
       }, 2000);
       // The year on the simulation clock (UTC), so a user looking at a past or future date sees that year's launches.
       const year = getSimTime().getUTCFullYear();
